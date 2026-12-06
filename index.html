@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JOMATOPFE App · ISTM Bandundu · Version accès et partage</title>
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--tx:#1b2b24;--mu:#5b6b63;--pr:#0f6b57;--bd:#d5dfda;--wa:#b45309;--er:#b42318;--ok:#157347;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a16;--card:#18251f;--tx:#e8f0ec;--mu:#9fb2a9;--pr:#3fb99c;--bd:#2c3d35;--wa:#f0a64b;--er:#ff7b72;--ok:#5ad08f}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+header{background:#0f6b57;color:#fff;padding:14px 16px}header h1{margin:0;font-size:1.2rem}header p{margin:2px 0 0;font-size:.85rem;opacity:.9}
+nav{display:flex;gap:4px;padding:8px 8px 0;max-width:900px;margin:auto}
+nav{flex-wrap:wrap}nav button{flex:1;min-width:105px;padding:10px 4px;border:1px solid var(--bd);border-bottom:0;border-radius:10px 10px 0 0;background:var(--bg);color:var(--mu);font-size:.9rem;cursor:pointer}
+nav button.on{background:var(--card);color:var(--pr);font-weight:700}
+main{max-width:900px;margin:auto;padding:0 8px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:0 0 12px 12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:1.05rem}h3{font-size:.95rem;margin:14px 0 6px;color:var(--pr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:3px}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font-size:1rem;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:6px}.row select{width:42%}
+button.pri{background:var(--pr);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-size:1rem;font-weight:600;margin-top:12px;cursor:pointer}
+button.sec{background:transparent;color:var(--pr);border:1px solid var(--pr);border-radius:8px;padding:10px 14px;cursor:pointer;margin:6px 6px 0 0}
+.msg{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:.92rem;border-left:4px solid}
+.err{background:#fdecea;border-color:var(--er);color:#7a1810}.warn{background:#fff4e0;border-color:var(--wa);color:#6b3a05}.good{background:#e6f5ec;border-color:var(--ok);color:#0d4a2a}.info{background:#e8f0fb;border-color:#2a5db0;color:#173a73}
+.hint{font-size:.8rem;color:var(--mu);margin-top:4px}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.chk label{display:flex;align-items:center;gap:8px;font-weight:400;border:1px solid var(--bd);border-radius:8px;padding:9px;margin:0;cursor:pointer}
+.chk input{width:auto}
+#langs button.on{background:var(--pr);color:#fff}.hide{display:none}ul{padding-left:20px;margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border:1px solid var(--bd);padding:6px;text-align:left;vertical-align:top}th{background:rgba(15,107,87,.12)}
+.sm{font-size:.8rem;color:var(--mu)}
+#rapport h1{font-size:1.25rem;margin:0}
+@media print{@page{size:A5;margin:8mm}header,nav,.noprint,.panel:not(#p3){display:none!important}body{background:#fff;color:#000;font-size:9px;line-height:1.25}.card{border:0;padding:0;margin:0}#p3{display:block!important}main{padding:0;max-width:none}:root{--tx:#000;--bd:#999}#rapport h1{font-size:13px}#rapport h3{font-size:9px;margin:4px 0 2px}#rapport p,#rapport ul{margin:2px 0}#rapport td,#rapport th{padding:2px 3px;font-size:8px}#rapport .sm{font-size:8px}}
+</style></head><body>
+<header><h1>JOMATOPFE App · ISTM Bandundu</h1><p>Institut supérieur de techniques médicales · Nutrition : dépistage, recommandations et menus · fonctionne sans internet</p><button class="sec" id="logoutBtn" style="background:#fff;color:#0f6b57;margin-top:8px">Se déconnecter</button></header>
+<nav class="noprint"><button class="on" data-t="1">1. Patient</button><button data-t="2">2. Menus</button><button data-t="3">3. Rapport</button><button data-t="4">4. Agents</button><button data-t="5">5. Stockage</button></nav>
+<main>
+<section class="card panel" id="p1">
+<h2>Données du patient</h2>
+<div class="grid">
+<div><label>Nom (facultatif)</label><input id="nom" placeholder="Nom de l’enfant"></div><div><label>Nutritionniste ambulant</label><select id="agentActif"><option value="">Aucun agent sélectionné</option></select></div>
+<div><label>Âge (0 à 120 ans)</label><div class="row"><input id="age" type="number" min="0" step="any" inputmode="decimal"><select id="unit"><option value="a">ans</option><option value="m">mois</option></select></div></div>
+<div><label>Poids (kg)</label><input id="poids" type="number" min="0" step="0.1" inputmode="decimal"></div>
+<div><label>Taille (cm)</label><input id="taille" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Si connue"></div>
+<div><label>Sexe</label><select id="sexe"><option>Non précisé</option><option>Masculin</option><option>Féminin</option></select></div>
+<div id="enceinteBox" class="hide"><label>Grossesse</label><label style="font-weight:400;display:flex;gap:8px;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:9px;margin:0"><input type="checkbox" id="enceinte" style="width:auto"> Femme enceinte</label></div>
+<div><label>Périmètre brachial (mm)</label><input id="pb" type="number" min="0" inputmode="numeric" placeholder="dès 6 mois"></div>
+</div>
+<div id="live" style="position:sticky;top:env(safe-area-inset-top,0px);z-index:5"></div><p class="hint">Périmètre brachial : avec un ruban, mesurer le bras gauche relâché, au milieu entre l’épaule et le coude, en millimètres. Utile dès 6 mois : enfants, adolescents et adultes.</p>
+<label style="margin-top:8px;display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="oed" style="width:auto"> Œdèmes aux deux pieds</label>
+<h3>Pathologie déjà diagnostiquée ?</h3>
+<div class="row" style="gap:16px"><label style="font-weight:400"><input type="radio" name="pat" value="non" checked style="width:auto"> Non</label><label style="font-weight:400"><input type="radio" name="pat" value="oui" style="width:auto"> Oui</label></div>
+<div id="patbox" class="hide" style="margin-top:8px"><select id="pathol"><optgroup label="Dénutrition"><option>Malnutrition aiguë sévère</option><option>Malnutrition aiguë modérée</option><option>Kwashiorkor</option><option>Marasme</option><option>Malnutrition chronique (retard de croissance)</option><option>Insuffisance pondérale</option><option>Émaciation</option></optgroup><optgroup label="Carences"><option>Anémie ferriprive</option><option>Carence en vitamine A</option><option>Carence en iode (goitre)</option><option>Carence en zinc</option><option>Rachitisme (vitamine D)</option><option>Carence en vitamine B1 (béribéri)</option><option>Pellagre (vitamine B3)</option><option>Scorbut (vitamine C)</option><option>Carence en acide folique</option><option>Carence en vitamine B12</option></optgroup><optgroup label="Excès et maladies métaboliques"><option>Surpoids / obésité</option><option>Diabète de type 2</option><option>Diabète de type 1</option><option>Hypertension artérielle</option><option>Dyslipidémie</option><option>Goutte</option></optgroup><optgroup label="Infections associées"><option>Diarrhée</option><option>Paludisme</option><option>VIH</option><option>Tuberculose</option><option>Rougeole</option><option>Parasitoses intestinales</option><option>Infection respiratoire aiguë</option></optgroup><optgroup label="Autres"><option>Drépanocytose</option><option>Insuffisance rénale chronique</option><option>Maladie cœliaque (gluten)</option><option>Allergie alimentaire</option><option>Intolérance au lactose</option><option>Cancer</option><option>Konzo (manioc amer)</option><option>Autre</option></optgroup></select></div>
+<button class="pri" id="go1">Générer les recommandations</button>
+<div id="res"></div>
+</section>
+
+<section class="card panel hide" id="p2">
+<label>1. Langue du menu et du rapport · Language · Monoko · Ndinga</label><input type="hidden" id="lang" value="fr"><div id="langs"><button class="sec on" data-l="fr">Menu en français</button><button class="sec" data-l="ln">Menu en lingala</button><button class="sec" data-l="kg">Menu en kikongo</button><button class="sec" data-l="en">Menu in English</button></div>
+<h2 id="ptitle" style="margin-top:16px">Planificateur de repas locaux</h2>
+<p class="sm" id="pinst">Cochez les aliments disponibles chez vous. Le menu tient compte de l’âge et de l’état nutritionnel saisis à l’étape 1.</p>
+<div id="foods"></div>
+
+<div style="margin-top:12px"><button class="sec" id="all">Tout cocher</button><button class="sec" id="none">Tout décocher</button></div><div style="margin-top:8px"><button class="pri" id="g3">Menu de 3 jours</button> <button class="pri" id="g7">Menu de la semaine</button></div><div class="row" style="margin-top:10px;align-items:center"><span class="sm" id="pother">Autre durée (jours) :</span><input id="jn" type="number" min="1" max="30" value="5" style="width:80px"><button class="sec" id="gn" style="margin:0">Générer</button></div>
+
+<div id="menu"></div>
+</section>
+
+<section class="card panel hide" id="p3">
+<div id="rapport"><p class="sm">Faites d’abord l’étape 1 (et l’étape 2 pour les menus), puis revenez ici.</p></div>
+<button class="pri noprint" id="print">Imprimer le rapport</button><button class="sec noprint" id="downloadCurrent">Télécharger le rapport final (HTML)</button><button class="sec noprint" id="shareCurrentWhatsApp">Partager via WhatsApp</button><button class="sec noprint" id="shareCurrentGmail">Partager via Gmail</button><button class="sec noprint" id="shareCurrentMore">Autres options de partage</button><p class="hint noprint">WhatsApp et Gmail envoient le rapport directement sous forme de texte (aucun fichier à joindre). « Autres options de partage » envoie le fichier HTML si votre téléphone le permet.</p>
+</section>
+
+<section class="card panel hide" id="p4">
+  <h2>Administration des agents</h2>
+  <div class="msg info"><b>Gestion des accès :</b> seul le compte administrateur ISTM peut créer, modifier, désactiver ou supprimer les comptes autorisés. Les agents actifs se connectent avec leur identifiant et leur code personnel.</div>
+  <div class="msg info">Le DG peut ajouter librement autant de nutritionnistes ambulants que nécessaire. Aucun quota de trois agents n’est imposé. Un agent peut intervenir sur plusieurs sites.</div>
+  <h3>Créer un compte utilisateur autorisé</h3>
+  <div class="grid">
+    <div><label>Nom complet</label><input id="agNom" placeholder="Nom et prénom"></div>
+    <div><label>Identifiant</label><input id="agCode" placeholder="Identifiant personnel"></div>
+    <div><label>Code personnel / PIN</label><input id="agPin" type="password" placeholder="Code personnel"></div>
+    <div><label>Fonction</label><select id="agFonction"><option>Nutritionniste ambulant</option><option>Superviseur nutritionnel</option><option>Autre agent</option></select></div>
+    <div><label>Sites d’intervention (facultatif)</label><input id="agSites" placeholder="Ex. Site A, Site B, terrain"></div>
+  </div>
+  <button class="pri" id="agSave">Ajouter l’agent</button><div id="agMsg"></div>
+  <h3>Utilisateurs enregistrés et accès</h3><div id="agTable"></div>
+  <h3>Nombre d’opérations</h3>
+  <div class="grid"><div class="msg good"><b id="agToday">0</b><br>Opérations aujourd’hui</div><div class="msg info"><b id="agTotal">0</b><br>Opérations au total sur cet appareil</div></div>
+  <div id="agStats"></div>
+  <p class="hint">Les données sont conservées dans le navigateur de cet appareil. La synchronisation entre appareils et la sécurité réelle des comptes nécessitent un serveur et une base de données.</p>
+</section>
+
+<section class="card panel hide" id="p5">
+<h2>Base de données des patients</h2>
+<div class="msg info">Les dossiers sont enregistrés automatiquement sur cet appareil dans une base IndexedDB locale. Ils ne sont pas transmis à un serveur. Les comptes autorisés sont également conservés localement : cette restriction protège l’usage courant sur cet appareil, mais n’est pas une authentification centralisée inviolable.</div>
+<div class="grid"><div><label>Rechercher un patient</label><input id="dbSearch" placeholder="Nom ou date…"></div><div style="align-self:end"><button class="sec" id="dbRefresh">Actualiser la liste</button><button class="sec" id="dbExport">Exporter la base (JSON)</button></div></div>
+<div id="dbStatus" class="sm" aria-live="polite">Chargement de la base…</div><div id="dbList"></div>
+</section>
+</main>
+<div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle" style="position:fixed;inset:0;z-index:9999;background:#071b16f2;display:flex;align-items:center;justify-content:center;padding:20px">
+ <form id="loginForm" style="width:min(420px,100%);background:#fff;color:#18332a;padding:24px;border-radius:16px;box-shadow:0 18px 60px #0008">
+  <h2 id="loginTitle" style="margin:0 0 6px;color:#0f6b57">JOMATOPFE · ISTM Bandundu</h2><p style="margin:0 0 18px;color:#53665d">Accès réservé aux comptes créés ou autorisés par l’administrateur.</p>
+  <label for="loginUser">Nom d’utilisateur</label><input id="loginUser" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required style="margin-bottom:12px">
+  <label for="loginPass">Mot de passe</label><input id="loginPass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" required style="margin-bottom:12px">
+  <button class="pri" type="submit" style="width:100%">Se connecter</button><p id="loginError" style="color:#b42318;font-size:.9rem" aria-live="polite"></p>
+ </form>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const F={"Énergie (féculents)":["Manioc","Chikwangue","Fufu de manioc","Fufu de maïs","Maïs","Riz","Banane plantain","Banane douce","Patate douce","Igname","Taro","Pomme de terre","Sorgho","Pain"],
+"Protéines":["Haricots","Niébé","Pois de terre (voandzou)","Poisson frais","Poisson fumé ou séché","Poisson salé","Crevettes","Arachides","Graines de courge (mbika)","Œufs","Soja","Poulet","Viande de bœuf","Viande de chèvre","Viande de brousse","Chenilles","Termites et sauterelles","Champignons","Escargots","Lait"],
+"Légumes":["Pondu (feuilles de manioc)","Amaranthe","Épinards","Chou","Oseille (ngai-ngai)","Feuilles de patate douce","Feuilles de haricot","Feuilles de courge","Aubergine","Gombo","Tomate","Oignon","Carotte","Poivron","Citrouille","Concombre"],
+"Fruits":["Mangue","Papaye","Avocat","Ananas","Orange","Mandarine","Citron","Goyave","Safou","Fruit de la passion","Pastèque","Noix de coco"],
+"Matières grasses":["Huile de palme","Huile d’arachide","Pâte d’arachide"]};
+
+// repères OMS approximatifs : [âge en mois, poids médian kg, taille médiane cm]
+const REF=[[0,3.3,50],[6,7.5,67],[12,9.6,75],[24,12.2,87],[36,14.3,96],[48,16.3,103],[60,18.3,110],[72,20.5,116],[96,25,128],[120,32,138],[144,40,149],[168,50,161],[192,57,167],[216,62,169]];
+function med(m){for(let i=1;i<REF.length;i++){if(m<=REF[i][0]){const a=REF[i-1],b=REF[i],t=(m-a[0])/(b[0]-a[0]);return{w:a[1]+t*(b[1]-a[1]),h:a[2]+t*(b[2]-a[2])}}}const l=REF[REF.length-1];return{w:l[1],h:l[2]}}
+let S=null,M=null,currentUser=null;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function tab(t){if(t==4&&currentUser?.role!=="admin"){alert("Accès réservé à l’administrateur ISTM.");t=1}if(t>1&&t!=4&&t!=5&&!S){t=1;setTimeout(()=>$("res").scrollIntoView({block:"center"}),80);if(!$("res").querySelector(".err"))$("res").innerHTML=`<div class="msg err">❌ Patient non validé : saisissez correctement les données puis cliquez sur « Générer les recommandations ».</div>`}document.querySelectorAll(".panel").forEach(p=>p.classList.add("hide"));$("p"+t).classList.remove("hide");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));if(t==3)rapport();if(t==4)renderAgents();if(t==5)renderPatients();scrollTo(0,0)}
+document.querySelectorAll("[name=pat]").forEach(r=>r.onchange=()=>$("patbox").classList.toggle("hide",document.querySelector("[name=pat]:checked").value!="oui"));
+const fx=(n,d=1)=>n.toFixed(d).replace(/\.0+$/,"").replace(".",",");
+function band(m){return m<6?0:m<24?1:m<60?2:m<144?3:4}
+const PORT=["Allaitement maternel exclusif uniquement","2 à 3 cuillères à soupe par repas","½ tasse (≈125 ml) par repas","¾ de tasse (≈180 ml) par repas","1 à 1,5 tasse par repas","1,5 à 2 tasses par repas"];
+function portion(m){return m<6?PORT[0]:m<12?PORT[1]:m<24?PORT[2]:m<60?PORT[3]:m<144?PORT[4]:PORT[5]}
+const ADV2={"Kwashiorkor":"Kwashiorkor : prise en charge en structure de santé (aliment thérapeutique, réalimentation progressive en protéines et énergie).","Marasme":"Marasme : prise en charge en structure de santé ; repas très fréquents, riches en énergie, réalimentation progressive.","Malnutrition chronique (retard de croissance)":"Retard de croissance : alimentation variée riche en protéines animales (œuf, poisson), feuilles vertes et huile ; suivi régulier de la croissance.","Insuffisance pondérale":"Insuffisance pondérale : repas et collations supplémentaires enrichis (arachides, huile de palme, œuf) ; pesée chaque mois.","Émaciation":"Émaciation : repas fréquents et enrichis, dépistage au centre de santé, suivi du poids chaque semaine.","Anémie ferriprive":"Anémie : aliments riches en fer (haricots, feuilles vertes, poisson, viande, chenilles) avec un fruit riche en vitamine C ; éviter le thé au repas ; traitement selon le médecin.","Carence en vitamine A":"Carence en vitamine A : feuilles vertes, huile de palme rouge, mangue, papaye, patate douce, œuf ; supplémentation selon le protocole national.","Carence en iode (goitre)":"Carence en iode : sel iodé, poisson ; avis médical.","Carence en zinc":"Carence en zinc : viande, poisson, œufs, arachides, haricots ; supplémentation selon le protocole.","Rachitisme (vitamine D)":"Rachitisme : poisson, œufs, lait, exposition au soleil ; avis médical (vitamine D, calcium).","Carence en vitamine B1 (béribéri)":"Carence en vitamine B1 : haricots, arachides, viande, poisson, céréales non raffinées ; traitement médical.","Pellagre (vitamine B3)":"Pellagre : varier l’alimentation (haricots, arachides, poisson, viande, œufs) ; ne pas se limiter au maïs seul.","Scorbut (vitamine C)":"Scorbut : fruits riches en vitamine C (orange, citron, goyave, mangue) et légumes frais.","Carence en acide folique":"Carence en acide folique : feuilles vertes, haricots, arachides.","Carence en vitamine B12":"Carence en vitamine B12 : produits d’origine animale (poisson, viande, œufs, lait) ; avis médical.","Surpoids / obésité":"Surpoids / obésité : réduire fritures, sucres et boissons sucrées ; privilégier légumes, fruits, haricots et poisson ; activité physique.","Diabète de type 2":"Diabète : repas à heures régulières, limiter les sucres rapides, privilégier haricots et légumes, féculents en portions mesurées ; suivi médical.","Diabète de type 1":"Diabète de type 1 : repas réguliers adaptés à l’insuline, éviter les sucres rapides ; suivi médical étroit.","Hypertension artérielle":"Hypertension : réduire le sel, les bouillons cubes et les poissons salés ; plus de légumes et de fruits.","Dyslipidémie":"Dyslipidémie : limiter fritures et graisses en excès ; privilégier poisson, légumes et haricots.","Goutte":"Goutte : limiter viande rouge, abats et alcool ; boire beaucoup d’eau.","Rougeole":"Rougeole : alimentation et allaitement fréquents, boissons abondantes, vitamine A selon le protocole.","Parasitoses intestinales":"Parasitoses : hygiène des mains et des aliments, eau potable, déparasitage selon le protocole, alimentation riche en fer.","Infection respiratoire aiguë":"Infection respiratoire : repas légers et fréquents, boissons, continuer l’allaitement chez le petit.","Insuffisance rénale chronique":"Insuffisance rénale : régime à fixer par le médecin (sel, potassium, protéines).","Maladie cœliaque (gluten)":"Maladie cœliaque : exclure le gluten (blé, pain) ; privilégier manioc, maïs, riz, patate douce.","Allergie alimentaire":"Allergie alimentaire : exclure strictement l’aliment en cause et le retirer des menus ; avis médical.","Intolérance au lactose":"Intolérance au lactose : éviter le lait ; privilégier poisson, œufs, haricots, arachides.","Cancer":"Cancer : repas fréquents riches en énergie et protéines ; suivi par l’équipe soignante.","Konzo (manioc amer)":"Konzo : ne pas consommer de manioc amer mal préparé (bien faire rouir, sécher et tremper) ; varier avec haricots et poisson ; consulter un centre de santé."};
+
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),r5=(x,k=5)=>Math.round(x/k)*k;
+const KK=[[6,80],[12,82],[24,80],[36,77],[60,72],[84,65],[120,57],[144,50],[168,45],[216,40]];
+function kkg(m){for(let i=1;i<KK.length;i++){if(m<=KK[i][0]){const a=KK[i-1],b=KK[i],t=(m-a[0])/(b[0]-a[0]);return a[1]+t*(b[1]-a[1])}}return 40}
+// énergie (kcal/g d’aliment cuit), protéines (g/g) et plafonds de portion
+const ENRG={'Manioc':1.6,'Chikwangue':1.5,'Fufu de manioc':1.4,'Fufu de maïs':1.4,'Maïs':1.2,'Riz':1.3,'Banane plantain':1.2,'Banane douce':0.9,'Patate douce':1.0,'Igname':1.1,'Taro':1.1,'Pomme de terre':0.9,'Sorgho':1.3,'Pain':2.6};
+const PROT={'Haricots':0.08,'Niébé':0.08,'Pois de terre (voandzou)':0.08,'Poisson frais':0.18,'Poisson fumé ou séché':0.25,'Poisson salé':0.25,'Crevettes':0.18,'Arachides':0.26,'Graines de courge (mbika)':0.25,'Œufs':0.13,'Soja':0.12,'Poulet':0.22,'Viande de bœuf':0.22,'Viande de chèvre':0.22,'Viande de brousse':0.22,'Chenilles':0.18,'Termites et sauterelles':0.2,'Champignons':0.04,'Escargots':0.15,'Lait':0.035};
+const PMAX={'Œufs':110,'Arachides':80,'Graines de courge (mbika)':60,'Poisson fumé ou séché':90,'Poisson salé':90,'Lait':300,'Champignons':200};
+const gSt=(E,sh,n)=>r5(clamp(E*sh*0.5/(ENRG[n]||1.3),20,450));
+const gPr=(P,sh,n)=>r5(clamp(P*sh/(PROT[n]||0.12),20,PMAX[n]||250));
+const gVe=(E,sh)=>r5(clamp(E*sh*0.2,30,200));
+// repères OMS d’IMC pour l’âge (valeurs approximatives) : [âge en mois, −3 ET, −2 ET, médiane, +1 ET, +2 ET]
+const BR=[[24,13.3,14.2,16.0,17.1,18.3],[36,12.9,13.7,15.6,16.6,17.9],[48,12.7,13.5,15.4,16.5,17.9],[60,12.1,13.0,15.3,16.6,18.3],[84,12.2,13.0,15.5,17.0,19.0],[96,12.3,13.2,15.8,17.5,19.8],[120,12.7,13.8,16.5,18.7,21.6],[144,13.3,14.6,17.7,20.2,23.8],[168,14.3,15.7,19.3,22.0,26.0],[192,15.0,16.5,20.6,23.6,27.8],[216,15.2,16.8,21.8,25.0,29.0]];
+function brf(m){for(let i=1;i<BR.length;i++){if(m<=BR[i][0]){const a=BR[i-1],b=BR[i],t=(m-a[0])/(b[0]-a[0]);return a.slice(1).map((v,j)=>v+t*(b[j+1]-v))}}return BR[BR.length-1].slice(1)}
+function imcInfo(m,x){
+ if(m>=216){const S1="Seuils OMS de l’IMC de l’adulte.";
+  if(x<16)return{c:"Maigreur sévère (dénutrition sévère)",n:3,k:"err",s:S1,t:"Risque important : orienter vers une structure de santé ; repas fractionnés, riches en énergie."};
+  if(x<17)return{c:"Maigreur modérée",n:2,k:"warn",s:S1,t:"Poids insuffisant : repas enrichis et supplémentaires, suivi au centre de santé."};
+  if(x<18.5)return{c:"Maigreur légère",n:1,k:"warn",s:S1,t:"Poids un peu bas : ajouter une collation enrichie et rechercher la cause (repas insuffisants, infection)."};
+  if(x<25)return{c:"Poids normal",n:0,k:"good",s:S1,t:"Poids adapté à la taille : garder une alimentation variée et une activité physique régulière."};
+  if(x<30)return{c:"Surpoids",n:-1,k:"warn",s:S1,t:"Risque accru de diabète et d’hypertension : réduire sucres, fritures et boissons sucrées ; marcher chaque jour."};
+  if(x<35)return{c:"Obésité modérée (classe I)",n:-1,k:"warn",s:S1,t:"Réduire sucres et graisses, activité physique régulière ; contrôle médical conseillé."};
+  if(x<40)return{c:"Obésité sévère (classe II)",n:-1,k:"err",s:S1,t:"Risque élevé : consulter un professionnel de santé ; alimentation allégée et activité physique."};
+  return{c:"Obésité massive (classe III)",n:-1,k:"err",s:S1,t:"Risque très élevé : prise en charge médicale recommandée."}}
+ const b=brf(m),S2="Courbes OMS d’IMC pour l’âge (repères approximatifs).";
+ if(x<b[0])return{c:"Maigreur sévère pour l’âge (IMC < −3 ET)",n:3,k:"err",s:S2,t:"Très en dessous de la courbe : orienter vers une structure de santé pour prise en charge."};
+ if(x<b[1])return{c:"Maigreur modérée pour l’âge (IMC < −2 ET)",n:2,k:"warn",s:S2,t:"En dessous de la courbe : repas enrichis, suivi au centre de santé."};
+ if(x<=b[3])return{c:"IMC normal pour l’âge (entre −2 et +1 ET)",n:0,k:"good",s:S2,t:"Poids adapté à la taille : garder une alimentation variée et suivre la croissance régulièrement."};
+ if(x<=b[4])return{c:m<60?"Risque de surpoids (> +1 ET)":"Surpoids (> +1 ET)",n:-1,k:"warn",s:S2,t:"Limiter boissons sucrées et fritures, encourager le jeu et l’activité physique."};
+ return{c:m<60?"Surpoids (> +2 ET)":"Obésité (> +2 ET)",n:-1,k:"err",s:S2,t:"Consulter un professionnel de santé ; alimentation allégée et activité physique."}}
+function besoins(m,w,h,sexe,niv,preg,r){
+ if(m<6||preg)return null;
+ let wr=w;if(niv==-1)wr=(m>=216&&h)?Math.min(w,24.9*Math.pow(h/100,2)):Math.min(w,r.w*1.1);
+ const gain=niv>=1?1.25:1,f=niv>=2?1.25:niv==1?1.15:(niv==-1&&m>=216)?0.9:1,comp=m<24;
+ let E,P;
+ if(comp){const base=m<9?200:m<12?300:550;E=base*clamp(w/r.w,0.8,1.3)*gain;P=(m<12?1.3:1.1)*w*0.5*gain}
+ else if(m>=216){const y=m/12,a=y<30?15.057*wr+692.2:y<60?11.472*wr+873.1:11.711*wr+587.7,c=y<30?14.818*wr+486.6:y<60?8.126*wr+845.6:9.082*wr+658.5;
+  E=(sexe=="Masculin"?a:sexe=="Féminin"?c:(a+c)/2)*1.55*f;P=(y>=60?1.0:0.9)*wr*gain}
+ else{E=kkg(m)*wr*f;P=(m<36?1.1:m<120?1.0:0.95)*wr*gain}
+ E=r5(E,50);P=Math.round(P);
+ return{wr,E,P,comp,st:gSt(E,.30,""),pr:gPr(P,.30,""),ve:gVe(E,.30),fruit:r5(clamp(E/12,50,200)),pea:r5(Math.max(10,E*0.04/5.8)),oil:Math.max(1,Math.round(E*0.09/45))+(niv>=1?1:0),bou:r5(E*0.25/0.9)}}
+function imcHtml(I){if(!I)return"";
+ if(I.na)return`<div class="msg info">${I.na}</div>`;
+ if(I.k==="info")return`<div class="msg info"><b>IMC calculé :</b> ${I.bmi?fx(I.bmi)+" kg/m²":"non calculé"}<br>${I.t}</div>`;
+ return`<div class="msg ${I.k}"><b>IMC calculé : ${fx(I.bmi)} kg/m²</b> — ${I.c}<br>${I.t}<br><span class="sm">${I.s}</span></div>`}
+function besoinsHtml(pl,preg,w){if(!pl)return preg?`<div class="msg info">Besoins énergétiques et quantités : à fixer par un professionnel de santé pour la femme enceinte.</div>`:"";
+ return`<h3>Besoins estimés pour ce patient</h3><table><tr><th>Poids pris en compte</th><td>${fx(pl.wr)} kg${pl.wr<w?` (poids de référence ; poids saisi : ${fx(w)} kg)`:""}</td></tr><tr><th>${pl.comp?"Énergie à apporter par les aliments, en plus du lait maternel":"Énergie par jour"}</th><td>≈ ${pl.E} kcal</td></tr><tr><th>Protéines par jour</th><td>≈ ${pl.P} g</td></tr><tr><th>Portion type par repas principal (aliments cuits)</th><td>${pl.comp?`bouillie ou purée ≈ ${pl.bou} g`:`féculent ≈ ${pl.st} g · protéine ≈ ${pl.pr} g · légumes ≈ ${pl.ve} g`}</td></tr><tr><th>Huile (palme ou arachide)</th><td>${pl.oil} cuillère(s) à café par jour</td></tr></table><p class="hint">Estimation indicative selon l’âge, le poids et le sexe (activité modérée) ; à valider par un professionnel de santé.</p>`}
+function togglePreg(){const a=parseFloat($("age").value),m=isNaN(a)?0:($("unit").value=="a"?a*12:a),show=$("sexe").value=="Féminin"&&m>=120;$("enceinteBox").classList.toggle("hide",!show);if(!show)$("enceinte").checked=false}
+function live(){
+ const a=parseFloat($("age").value),w=parseFloat($("poids").value),h=parseFloat($("taille").value),pb=parseFloat($("pb").value),Lv=$("live"),E=[];
+ ["age","poids","taille","pb"].forEach(i=>$(i).style.borderColor="");
+ if(isNaN(a)||a<=0){Lv.innerHTML="";return true}
+ const m=$("unit").value=="a"?a*12:a;
+ if(m>1440)E.push(["age","Âge mal saisi : 0 à 120 ans. Corrigez."]);
+ else{const r=med(m),adu=m>=216,wl=adu?25:r.w*0.4,wh=adu?200:r.w*2,hl=adu?130:r.h*0.78,hh=adu?210:r.h*1.22;
+  if(!isNaN(w)&&w>0&&(w<wl||w>wh))E.push(["poids",`Poids mal saisi : ${fx(w)} kg ne correspond pas à l’âge saisi (attendu : ${fx(wl)} à ${fx(wh)} kg). Corrigez.`]);
+  if(!isNaN(h)&&h>0&&(h<hl||h>hh))E.push(["taille",`Taille mal saisie : ${fx(h,0)} cm ne correspond pas à l’âge saisi (attendu : ${fx(hl,0)} à ${fx(hh,0)} cm). Corrigez.`]);
+  if(!E.length&&w>0&&h>0){const bm=w/Math.pow(h/100,2);if(bm<8||bm>(adu?60:45)){E.push(["poids",`Poids et taille mal saisis : ils ne correspondent pas entre eux (IMC ${fx(bm)}). Corrigez.`]);E.push(["taille",""])}}
+  if(!isNaN(pb)&&(pb<60||pb>450||(m<60&&pb>220)))E.push(["pb","Périmètre brachial mal saisi : valeur impossible pour cet âge. Corrigez."]);
+ }
+ E.forEach(([i])=>$(i).style.borderColor="#b42318");
+ Lv.innerHTML=E.filter(x=>x[1]).map(x=>`<div class="msg err">❌ ${x[1]}</div>`).join("");
+ return !E.length}
+function mark(){["age","poids","taille","pb"].forEach(i=>$(i).style.borderColor="");if(!S){const t=$("res").textContent;[["age","Âge"],["poids","Poids"],["taille","Taille"],["pb","Périmètre"]].forEach(([i,k])=>{if(t.includes(k)||(t.includes("entre eux")&&(i=="poids"||i=="taille")))$(i).style.borderColor="#b42318"})}}
+$("go1").onclick=()=>{if(!live()){$("live").scrollIntoView({block:"center"});return}go1();mark();$("res").scrollIntoView({behavior:"smooth",block:"start"})};
+function go1(){
+ const a=parseFloat($("age").value),w=parseFloat($("poids").value),h=parseFloat($("taille").value),pb=parseFloat($("pb").value);
+ const out=$("res");const E=[],W=[];
+ if(isNaN(a)||a<=0||isNaN(w)||w<=0){S=null;out.innerHTML=`<div class="msg err">❌ Mal saisi : l’âge et le poids sont obligatoires. Corrigez.</div>`;return}
+ const m=$("unit").value=="a"?a*12:a;
+ if(m>1440){S=null;out.innerHTML=`<div class="msg err">❌ Âge mal saisi : l’application couvre de 0 à 120 ans. Corrigez.</div>`;return}
+ const r=med(m),rw=w/r.w,adu=m>=216,wl=adu?25:r.w*0.4,wh=adu?200:r.w*2,hl=adu?130:r.h*0.78,hh=adu?210:r.h*1.22;
+ if(w<wl||w>wh)E.push(`Poids mal saisi : ${fx(w)} kg ne correspond pas à l’âge de ${fx(m<24?m:m/12,m<24?0:1)} ${m<24?"mois":"ans"} (attendu : ${fx(wl)} à ${fx(wh)} kg). Corrigez.`);
+ if(!isNaN(h)){const rh=h/r.h;if(h<hl||h>hh)E.push(`Taille mal saisie : ${fx(h,0)} cm ne correspond pas à l’âge saisi (attendu : ${fx(hl,0)} à ${fx(hh,0)} cm). Corrigez.`);}
+ if(!isNaN(pb)&&(pb<60||pb>450||(m<60&&pb>220)))E.push("Périmètre brachial mal saisi : valeur impossible pour cet âge. Corrigez.");
+ if(!isNaN(pb)&&m<6)W.push("Le périmètre brachial n’est pas interprété avant 6 mois.");
+ if(!E.length&&!isNaN(h)){const bm=w/Math.pow(h/100,2);if(bm<8||bm>(adu?60:45))E.push(`Poids et taille mal saisis : ils ne correspondent pas entre eux (IMC ${fx(bm)}). Corrigez.`)}
+ if(E.length){out.innerHTML=E.map(e=>`<div class="msg err">❌ ${e}</div>`).join("")+`<div class="msg warn">Validation refusée : ressaisissez les valeurs pour continuer.</div>`;S=null;return}
+ // classement
+ const preg=!$("enceinteBox").classList.contains("hide")&&$("enceinte").checked;
+ let IM=null;const hv=!isNaN(h)&&h>0;
+ if(preg)IM={k:"info",bmi:hv?w/Math.pow(h/100,2):null,c:"",t:"Femme enceinte : l’IMC ne s’interprète pas comme chez les autres adultes. L’appréciation de l’état nutritionnel et des besoins relève des professionnels de santé (médecin, sage-femme, infirmier) : orienter la patiente en consultation prénatale."};
+ else if(m>=24&&hv){const bmi=w/Math.pow(h/100,2);IM=Object.assign({bmi},imcInfo(m,bmi))}
+ else if(m>=24)IM={na:"Taille non saisie : l’IMC n’a pas pu être calculé. Mesurer la taille pour l’interpréter."};
+ else IM={na:"IMC non interprété avant 2 ans : utiliser le poids pour la taille (courbes OMS)."};
+ let etat="Normal",niv=0;const notes=[];
+ const oed=$("oed").checked;
+ if(oed){etat="Malnutrition aiguë sévère (œdèmes)";niv=3}
+ else if(!isNaN(pb)&&m>=6){const T=m<60?[115,125]:m<120?[135,145]:[160,185];if(pb<T[0]){etat=`Malnutrition aiguë sévère (PB < ${T[0]} mm)`;niv=3}else if(pb<T[1]){etat=`Malnutrition aiguë modérée (PB ${T[0]}–${T[1]-1} mm)`;niv=2}}
+  if(niv<2&&m>=216&&!isNaN(h)){const bm=w/Math.pow(h/100,2);if(bm<16){etat="Dénutrition sévère (IMC < 16)";niv=3}else if(bm<17){etat="Dénutrition modérée (IMC 16–16,9)";niv=2}else if(bm<18.5){etat="Maigreur légère (IMC 17–18,4)";niv=1}else if(bm>=30){etat="Obésité (IMC ≥ 30)";niv=-1}else if(bm>=25){etat="Surpoids (IMC 25–29,9)";niv=-1}}else if(niv<2&&m<216){if(rw<0.6){etat="Poids très faible pour l’âge, risque de malnutrition aiguë sévère";niv=2}else if(rw<0.8){etat="Poids faible pour l’âge, risque de malnutrition";niv=1}else if(rw>1.25){etat="Poids élevé pour l’âge, risque de surpoids";niv=-1}}
+ if(IM&&IM.n!==undefined&&!preg&&niv<2&&m<216){etat=IM.c;niv=IM.n}
+ if(preg&&niv<2){etat="Femme enceinte : état nutritionnel à apprécier par un professionnel de santé";niv=0}
+ if(!isNaN(h)){const rh=h/r.h;if(rh<0.9&&m<216){notes.push("Taille basse pour l’âge : suspicion de retard de croissance (malnutrition chronique).");}}
+ const pat=document.querySelector("[name=pat]:checked").value=="oui"?$("pathol").value:"Aucune pathologie diagnostiquée";
+ const pl=besoins(m,w,hv?h:null,$("sexe").value,niv,preg,r);
+ const QT=pl?(pl.comp?`Quantité : environ ${pl.bou} g de bouillie ou de purée par repas, pour apporter ≈ ${pl.E} kcal d’aliments par jour en plus du lait maternel.`:`Quantité par repas principal (aliments cuits) : ${pl.st} g de féculent, ${pl.pr} g de protéine, ${pl.ve} g de légumes ; au total ≈ ${pl.E} kcal et ≈ ${pl.P} g de protéines par jour.`):(preg?"Quantités à fixer par un professionnel de santé.":"");
+ const rec=[];const b=band(m);
+ if(b==0){rec.push("Allaitement maternel exclusif, à la demande (8 à 12 fois par jour). Ni eau, ni bouillie, ni autre aliment avant 6 mois.","Si la mère ne peut pas allaiter : consulter un agent de santé pour un substitut adapté.")}
+ else if(b==1){rec.push("Poursuivre l’allaitement maternel à la demande jusqu’à 24 mois et plus.",`${m<12?"3 repas":"3 repas + 2 collations"} par jour, texture écrasée puis épaisse. ${QT}`,"Bouillie enrichie (maïs ou manioc + arachides ou soja + une cuillère d’huile de palme), poisson ou œuf écrasé, feuilles vertes (pondu, amaranthe) bien cuites et écrasées, mangue ou papaye mûres.")}
+ else if(b==2){rec.push(`3 repas + 2 collations par jour. ${QT}`,"Un féculent (fufu, chikwangue, riz, patate douce) + une protéine (haricots, poisson, œuf, arachides) + des feuilles vertes à chaque repas principal.","Collations : fruits (mangue, papaye, avocat), arachides grillées moulues, banane.")}
+ else {rec.push(`3 repas + 1 à 2 collations par jour. ${QT}`,"Repas équilibré : féculent + protéine + légumes verts + un fruit chaque jour. Une protéine à chaque repas (haricots, poisson, œufs, chenilles, viande).",m>=216?"Adulte : 3 repas par jour (féculent + protéine + légumes verts + fruit) ; privilégier haricots, poisson et feuilles vertes. Femme enceinte ou allaitante : repas et collations supplémentaires, avis du personnel de santé pour le fer et l’acide folique.":m>=144?"Adolescent : apport en fer important (haricots, feuilles vertes, poisson, viande) associé à un fruit riche en vitamine C.":"Limiter les boissons sucrées et les aliments très gras ou très salés.")}
+ if(preg)rec.unshift("Femme enceinte : l’IMC et les besoins en énergie, fer et acide folique doivent être appréciés par les professionnels de santé ; orienter la patiente en consultation prénatale.");
+ if(niv>=3)rec.unshift("URGENT : orienter l’enfant vers une structure de santé / unité nutritionnelle pour prise en charge de la malnutrition aiguë sévère (aliment thérapeutique, examen médical). Ne pas se limiter aux conseils alimentaires à domicile.");
+ else if(niv==2)rec.unshift("Consulter un centre de santé / programme de prise en charge de la malnutrition modérée. Ajouter 1 à 2 repas ou collations par jour, enrichis (huile de palme, arachides, œuf, poisson).");
+ else if(niv==1)rec.push("Ajouter une collation enrichie par jour (arachides, œuf, banane, patate douce) et surveiller le poids chaque mois.");
+ else if(niv==-1)rec.push("Réduire les boissons sucrées et les fritures ; privilégier légumes, fruits, haricots et poisson ; encourager l’activité physique ; contrôle du poids chaque trimestre.");
+ const P=$("pathol").value,pt=document.querySelector("[name=pat]:checked").value=="oui";
+ if(pt){const adv={"Anémie":"Anémie : aliments riches en fer (haricots, feuilles vertes, poisson, viande, chenilles) avec un fruit riche en vitamine C ; éviter le thé au repas ; traitement selon le médecin.","Diarrhée":"Diarrhée : continuer à alimenter et à allaiter, SRO et zinc selon le protocole, repas fractionnés, éviter les aliments très gras.","Paludisme":"Paludisme : boire souvent, repas légers et fréquents (bouillie, fruits), traitement selon le médecin.","VIH":"VIH : besoins en énergie augmentés, repas fréquents et riches en protéines, suivi au centre de prise en charge.","Tuberculose":"Tuberculose : besoins en énergie et protéines augmentés, repas fréquents et enrichis, suivi du traitement.","Drépanocytose":"Drépanocytose : bien s’hydrater, aliments riches en acide folique (feuilles vertes, haricots), suivi médical.","Diabète":"Diabète : repas à heures régulières, limiter sucres rapides, privilégier haricots, légumes et féculents en portions mesurées ; suivi médical.","Malnutrition aiguë sévère":"Malnutrition aiguë sévère : prise en charge en structure de santé obligatoire.","Malnutrition aiguë modérée":"Malnutrition aiguë modérée : alimentation enrichie et suivi hebdomadaire au centre de santé.","Autre":"Autre pathologie : adapter l’alimentation selon l’avis du professionnel de santé."};rec.push(ADV2[P]||adv[P]||"Adapter l’alimentation selon l’avis du professionnel de santé.")}
+ S={nom:$("nom").value.trim(),m,age:$("age").value+" "+($("unit").value=="a"?"an(s)":"mois"),w,h:isNaN(h)?null:h,sexe:$("sexe").value,pb:isNaN(pb)?null:pb,oed,pat,etat,niv,rec,notes,W,imc:IM,plan:pl,preg};
+ M=null;
+ const cls=niv>=3?"err":niv>=1||niv==2?"warn":"good";
+ out.innerHTML=`${W.map(x=>`<div class="msg info">${x}</div>`).join("")}${imcHtml(IM)}<div class="msg ${niv>=3?"err":niv>=1?"warn":"good"}"><b>État estimé :</b> ${etat}<br><span class="sm">Poids habituel pour cet âge : environ ${fx(r.w)} kg (saisi : ${fx(w)} kg).</span></div>
+ ${notes.map(x=>`<div class="msg info">${x}</div>`).join("")}${besoinsHtml(pl,preg,w)}<h3>Recommandations alimentaires</h3><ul>${rec.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <p class="sm">Repères alimentaires indicatifs, à valider avec un professionnel de santé et les protocoles nationaux. Ce ne sont pas des doses de médicament.</p>
+ <button class="sec noprint" onclick="tab(2)">Continuer : menus →</button><button class="sec noprint" onclick="tab(3)">Voir le rapport</button>`;
+};
+const pick=(a,i)=>a.length?a[i%a.length]:null;
+const FT={'Manioc':['Cassava','Mohogo','Madiaka'],'Chikwangue':['Cassava bread (chikwangue)','Kwanga','Kwanga'],'Fufu de manioc':['Cassava fufu','Luku ya mohogo','Fufu ya madiaka'],'Fufu de maïs':['Maize fufu','Luku ya maïs','Fufu ya maïs'],'Maïs':['Maize','Maïs','Maïs'],'Riz':['Rice','Loso','Loso'],'Banane plantain':['Plantain','Makemba','Makemba'],'Banane douce':['Sweet banana','Banane ya sukali','Banane ya sukali'],'Patate douce':['Sweet potato','Mbala','Mbala'],'Igname':['Yam','Igname','Igname'],'Taro':['Taro','Taro','Taro'],'Pomme de terre':['Potato','Mbala ya mpoto','Mbala ya mpoto'],'Sorgho':['Sorghum','Sorgho','Sorgho'],'Pain':['Bread','Mampa','Mampa'],'Haricots':['Beans','Madesu','Madesu'],'Niébé':['Cowpeas','Niébé','Niébé'],'Pois de terre (voandzou)':['Bambara groundnut','Voandzou','Voandzou'],'Poisson frais':['Fresh fish','Mbisi ya sika','Mbisi ya mpa'],'Poisson fumé ou séché':['Smoked or dried fish','Mbisi ya fumé','Mbisi ya fumé'],'Poisson salé':['Salted fish','Makayabu','Makayabu'],'Crevettes':['Shrimp','Crevettes','Crevettes'],'Arachides':['Peanuts','Nguba','Nguba'],'Graines de courge (mbika)':['Pumpkin seeds (mbika)','Mbika','Mbika'],'Œufs':['Eggs','Œufs','Œufs'],'Soja':['Soy','Soja','Soja'],'Poulet':['Chicken','Koko','Koko'],'Viande de bœuf':['Beef','Nyama ya ngombe','Nyama ya ngombe'],'Viande de chèvre':['Goat meat','Nyama ya ntaba','Nyama ya mbuli'],'Viande de brousse':['Bushmeat','Nyama ya zamba','Nyama ya mfinda'],'Chenilles':['Caterpillars','Mbinzo','Mbinzo'],'Termites et sauterelles':['Termites and grasshoppers','Termites mpe sauterelles','Termites ti sauterelles'],'Champignons':['Mushrooms','Champignons','Champignons'],'Escargots':['Snails','Escargots','Escargots'],'Lait':['Milk','Mabele','Mabele'],'Pondu (feuilles de manioc)':['Cassava leaves (pondu)','Pondu','Saka-saka'],'Amaranthe':['Amaranth','Biteku-teku','Biteku-teku'],'Épinards':['Spinach','Épinards','Épinards'],'Chou':['Cabbage','Chou','Chou'],'Oseille (ngai-ngai)':['Sorrel (ngai-ngai)','Ngai-ngai','Ngai-ngai'],'Feuilles de patate douce':['Sweet potato leaves','Matembele','Matembele'],'Feuilles de haricot':['Bean leaves','Matembele ya madesu','Matembele ya madesu'],'Feuilles de courge':['Pumpkin leaves','Matembele ya courge','Matembele ya courge'],'Aubergine':['Eggplant','Aubergine','Aubergine'],'Gombo':['Okra','Gombo','Gombo'],'Tomate':['Tomato','Nyanya','Nyanya'],'Oignon':['Onion','Litungulu','Oignon'],'Carotte':['Carrot','Carotte','Carotte'],'Poivron':['Bell pepper','Poivron','Poivron'],'Citrouille':['Pumpkin','Citrouille','Citrouille'],'Concombre':['Cucumber','Concombre','Concombre'],'Mangue':['Mango','Mango','Mangu'],'Papaye':['Papaya','Mpapayi','Mpapayi'],'Avocat':['Avocado','Avoka','Avoka'],'Ananas':['Pineapple','Ananas','Ananas'],'Orange':['Orange','Malala','Malala'],'Mandarine':['Tangerine','Mandarine','Mandarine'],'Citron':['Lemon','Limon','Limon'],'Goyave':['Guava','Goyave','Goyave'],'Safou':['Safou (African plum)','Safou','Safu'],'Fruit de la passion':['Passion fruit','Marakuja','Marakuja'],'Pastèque':['Watermelon','Pastèque','Pastèque'],'Noix de coco':['Coconut','Coco','Coco'],'Huile de palme':['Palm oil','Mafuta ya palme','Mafuta ya palme'],'Huile d’arachide':['Peanut oil','Mafuta ya nguba','Mafuta ya nguba'],'Pâte d’arachide':['Peanut paste','Pâte ya nguba','Pâte ya nguba']};
+const LNG={
+fr:{jour:'Jour',matin:'Matin',midi:'Midi',soir:'Soir',sem:'Menu de la semaine',nj:'Menu de {n} jours',gen:'Menu équilibré généré à partir des aliments cochés :',days:['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],jn:'Jour',bou:(e,p)=>'Bouillie de '+e+' enrichie avec '+p,hp:' et huile de palme',cuit:' (cuit à l’huile de palme)',por:p=>'Portion : '+p+'.',tex:'Aliments écrasés ou réduits en purée, sans piment ni sel excessif. Continuer l’allaitement.',nov:'Aucun légume coché : ajouter des feuilles vertes dès que possible (pondu, amaranthe).',nof:'Aucun fruit coché : ajouter mangue, papaye ou avocat quand disponibles.',sev:'État nutritionnel préoccupant : ces repas complètent la prise en charge au centre de santé, ils ne la remplacent pas.',col:'Collations possibles (selon les aliments cochés) : ',ar:'arachides grillées',port:['2 à 3 cuillères à soupe par repas','½ tasse (≈125 ml) par repas','¾ de tasse (≈180 ml) par repas','1 à 1,5 tasse par repas','1,5 à 2 tasses par repas']},
+en:{jour:'Day',matin:'Morning',midi:'Noon',soir:'Evening',sem:'Weekly menu',nj:'{n}-day menu',gen:'Balanced menu generated from the selected foods:',days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],jn:'Day',bou:(e,p)=>'Porridge of '+e+' enriched with '+p,hp:' and palm oil',cuit:' (cooked in palm oil)',por:p=>'Portion: '+p+'.',tex:'Mash or purée the food, no chili or excess salt. Keep breastfeeding.',nov:'No vegetable selected: add green leaves as soon as possible (cassava leaves, amaranth).',nof:'No fruit selected: add mango, papaya or avocado when available.',sev:'Nutritional status of concern: these meals complement care at the health centre, they do not replace it.',col:'Possible snacks (from the selected foods): ',ar:'roasted peanuts',port:['2–3 tablespoons per meal','½ cup (≈125 ml) per meal','¾ cup (≈180 ml) per meal','1 to 1.5 cups per meal','1.5 to 2 cups per meal']},
+ln:{jour:'Mokolɔ',matin:'Ntɔngɔ',midi:'Midi',soir:'Mpokwa',sem:'Menu ya poso',nj:'Menu ya mikolo {n}',gen:'Menu ya bilei ya malamu, esalami na bilei oponi :',days:['Mokolɔ ya liboso','Mokolɔ ya mibale','Mokolɔ ya misato','Mokolɔ ya minei','Mokolɔ ya mitano','Mposo','Eyenga'],jn:'Mokolɔ',bou:(e,p)=>'Bouillie ya '+e+' ekotisami na '+p,hp:' mpe mafuta ya palme',cuit:' (ebikisami na mafuta ya palme)',por:p=>'Quantité : '+p+'.',tex:'Pwanya to pilisa bilei, tika pili-pili mpe mungwa mingi. Landa kopesa mabele.',nov:'Ozwi legume moko te : bakisa matembele (pondu, biteku-teku) noki.',nof:'Ozwi mbuma moko te : bakisa mango, mpapayi to avoka soki ezali.',sev:'Makoki ya nzoto ezali malamu te : bilei oyo esungi kobongisama na centre de santé, ezali kolongola yango te.',col:'Bilei moke ekoki kolya (na bilei oponi) : ',ar:'nguba ebiki',port:['Cuillère ya mesa 2 tii 3 na bilei nyonso','Tasse ½ (≈125 ml) na bilei nyonso','Tasse ¾ (≈180 ml) na bilei nyonso','Tasse 1 tii 1,5 na bilei nyonso','Tasse 1,5 tii 2 na bilei nyonso']},
+kg:{jour:'Kilumbu',matin:'Ntangu ya ntete',midi:'Midi',soir:'Ntangu ya mpimpa',sem:'Menu ya lumingu',nj:'Menu ya bilumbu {n}',gen:'Menu ya madia ya mbote, ya salama na madia beto ya pona :',days:['Kilumbu ya mosi','Kilumbu ya zole','Kilumbu ya tatu','Kilumbu ya iya','Kilumbu ya tanu','Kilumbu ya sambanu','Lumingu'],jn:'Kilumbu',bou:(e,p)=>'Bouillie ya '+e+' ya kutula na '+p,hp:' ti mafuta ya palme',cuit:' (ya kupika na mafuta ya palme)',por:p=>'Kiteso : '+p+'.',tex:'Pondisa madia, pilipili ti munu mingi ve. Tatisa kupesa mabele.',nov:'Matiti ya pona kele ve : tula saka-saka, biteku-teku.',nof:'Mbuma ya pona kele ve : tula mangu, mpapayi to avoka kana yo kele.',sev:'Nitu ya mwana kele mbote ve : madia yai ke sadisa kisalu ya centre de santé, yo ke bomba yo ve.',col:'Madia ya fioti (na madia beto ya pona) : ',ar:'nguba ya kutoasa',port:['Cuillère ya mesa 2 tii 3 na madia yonso','Tasse ½ (≈125 ml) na madia yonso','Tasse ¾ (≈180 ml) na madia yonso','Tasse 1 tii 1,5 na madia yonso','Tasse 1,5 tii 2 na madia yonso']}};
+LNG.fr.pl=P=>`Besoin estimé : ≈ ${P.E} kcal et ≈ ${P.P} g de protéines par jour${P.comp?" (en plus du lait maternel)":""}. Quantités en grammes d’aliments cuits. Huile : ${P.oil} c. à café par jour.`;LNG.fr.np='Quantités à fixer par un professionnel de santé.';
+LNG.en.pl=P=>`Estimated need: ≈ ${P.E} kcal and ≈ ${P.P} g protein per day${P.comp?" (in addition to breast milk)":""}. Amounts in grams of cooked food. Oil: ${P.oil} tsp per day.`;LNG.en.np='Amounts to be set by a health professional.';
+LNG.ln.pl=P=>`Mposa ya nzoto : ≈ ${P.E} kcal mpe ≈ ${P.P} g ya protéines na mokolo${P.comp?" (bakisa mabele ya mama)":""}. Bilei ezali na grammes (bilei ya kobika). Mafuta : cuillère ya café ${P.oil} na mokolo.`;LNG.ln.np='Quantité ekopesama na moto ya mayele ya santé.';
+LNG.kg.pl=P=>`Mpusa ya nitu : ≈ ${P.E} kcal ti ≈ ${P.P} g ya protéines na kilumbu${P.comp?" (bakisa mabele ya mama)":""}. Madia kele na grammes (madia ya kupika). Mafuta : cuillère ya café ${P.oil} na kilumbu.`;LNG.kg.np='Kiteso ta pesa moto ya kisalu ya santé.';
+const lang=()=>$('lang').value;
+const tfl=(x,l)=>{const i={en:0,ln:1,kg:2}[l];return i===undefined?x:((FT[x]||[])[i]||x)};
+const tf=x=>tfl(x,lang());
+const UI={fr:{pt:'Planificateur de repas locaux',pi:'Cochez les aliments disponibles chez vous. Le menu tient compte de l’âge et de l’état nutritionnel saisis à l’étape 1.',cats:['Énergie (féculents)','Protéines','Légumes','Fruits','Matières grasses'],all:'Tout cocher',none:'Tout décocher',b3:'Menu de 3 jours',b7:'Menu de la semaine',po:'Autre durée (jours) :',go:'Générer'},
+en:{pt:'Local meal planner',pi:'Tick the foods available at home. The menu takes into account the age and nutritional status entered in step 1.',cats:['Energy (starchy foods)','Protein','Vegetables','Fruits','Fats and oils'],all:'Tick all',none:'Untick all',b3:'3-day menu',b7:'Weekly menu',po:'Other duration (days):',go:'Generate'},
+ln:{pt:'Mobongisi ya bilei ya mboka',pi:'Pona bilei ezali na ndako na bino. Menu ekotala mibu mpe makoki ya nzoto oyo ofandisi na etape 1.',cats:['Nguya (bilei ya makasi)','Bilei ya nzoto (protéines)','Matembele mpe légumes','Mbuma','Mafuta'],all:'Pona nyonso',none:'Longola nyonso',b3:'Menu ya mikolo 3',b7:'Menu ya poso',po:'Mikolo mosusu :',go:'Bongisa'},
+kg:{pt:'Kuvukisa madia ya ntoto',pi:'Pona madia yina kele na nzo ya beno. Menu ke tala mvula ti mpusa ya nitu ya mwana, ya nge tula na etape 1.',cats:['Ngolo (madia ya ngolo)','Madia ya nitu (protéines)','Matiti ti légumes','Mbuma','Mafuta'],all:'Pona yonso',none:'Katula yonso',b3:'Menu ya bilumbu 3',b7:'Menu ya lumingu',po:'Bilumbu ya nkaka :',go:'Sala'}};
+function renderFoods(){const l=lang(),U=UI[l],ck=new Set([...document.querySelectorAll('#foods input:checked')].map(c=>c.value));
+ $('foods').innerHTML=Object.keys(F).map((k,i)=>`<h3>${U.cats[i]}</h3><div class="chk">${F[k].map(x=>`<label><input type="checkbox" value="${x}" data-c="${k}"${ck.has(x)?' checked':''}> ${tfl(x,l)}</label>`).join('')}</div>`).join('');
+ $('ptitle').textContent=U.pt;$('pinst').textContent=U.pi;$('all').textContent=U.all;$('none').textContent=U.none;$('g3').textContent=U.b3;$('g7').textContent=U.b7;$('pother').textContent=U.po;$('gn').textContent=U.go}
+renderFoods();
+function genMenu(n){
+ const o=$("menu");
+ if(!S){o.innerHTML=`<div class="msg err">Faites d’abord l’étape 1 (patient).</div>`;return}
+ if(S.m<6){o.innerHTML=`<div class="msg warn">Avant 6 mois : allaitement maternel exclusif, pas de menu.</div>`;M=null;return}
+ const g={};document.querySelectorAll("#foods input:checked").forEach(c=>(g[c.dataset.c]=g[c.dataset.c]||[]).push(c.value));
+ const en=g["Énergie (féculents)"]||[],pr=g["Protéines"]||[],ve=g["Légumes"]||[],fr=g["Fruits"]||[],hu=g["Matières grasses"]||[];
+ 
+ if(!en.length||!pr.length){o.innerHTML=`<div class="msg err">Cochez au moins un féculent et une protéine.</div>`;return}
+ const por=LNG[lang()].port[S.m<12?0:S.m<24?1:S.m<60?2:S.m<144?3:4],L=[];
+ const sevère=S.niv>=2,enr=hu.length?" + huile de palme":" ";
+ for(let d=0;d<n;d++){
+  const e1=pick(en,d),e2=pick(en,d+1),e3=pick(en,d+2),p1=pick(pr,d),p2=pick(pr,d+1),p3=pick(pr,d+2),v1=pick(ve,d),v2=pick(ve,d+1),f=pick(fr,d);
+  const PL=S.plan,it=(k,n,sh)=>{if(!n)return null;if(!PL)return tf(n);return tf(n)+" "+(k=="e"?gSt(PL.E,sh,n):k=="p"?gPr(PL.P,sh,n):gVe(PL.E,sh))+" g"};
+  const X=LNG[lang()],mat=S.m<24?X.bou(tf(e1).toLowerCase(),tf(p1).toLowerCase())+(hu.length?X.hp:"")+(PL?" ≈ "+PL.bou+" g":""):`${it("e",e1,.25)} + ${it("p",p3,.25).toLowerCase()}`;
+  const mid=[it("e",e2,.30),it("p",p1,.30),it("v",v1,.30)].filter(Boolean).join(" + ")+(hu.length?X.cuit:"");
+  const soir=[it("e",e3,.25),it("p",p2,.25),it("v",v2||v1,.25)].filter(Boolean).join(" + ");
+  const col=[f,pr.includes("Arachides")?"arachides grillées moulues":null,!f&&!pr.includes("Arachides")?pick(en,d+3).toLowerCase():null].filter(Boolean);
+  const col2=col.slice(0,2).join(", ");
+  L.push({j:n==7?LNG[lang()].days[d]:LNG[lang()].jn+" "+(d+1),mat,mid,soir,col:col2+(sevère?" (+ 2e collation enrichie)":"")});
+ }
+ const X2=LNG[lang()],P2=S.plan,tips=[P2?X2.pl(P2):X2.np];const cl=fr.map(x=>tf(x)+(P2?" "+P2.fruit+" g":"")).concat(pr.includes("Arachides")?[X2.ar+(P2?" "+P2.pea+" g":"")]:[]);if(cl.length)tips.push(X2.col+cl.join(", ")+".");
+ if(S.m<24)tips.push(X2.tex);
+ if(!ve.length)tips.push(X2.nov);
+ if(!fr.length)tips.push(X2.nof);
+ if(sevère)tips.push(X2.sev);
+ M={L,tips,n,foods:Object.values(g).flat(),lang:lang()};saveMenuToLatestRecord(M);o.innerHTML=menuHtml(M)+`<button class="sec noprint" onclick="tab(3)">Voir le rapport imprimable →</button>`;
+};
+function menuHtml(M){const X=LNG[M.lang];return `<h3>${M.n==7?X.sem:X.nj.replace("{n}",M.n)}</h3><p class="sm">${X.gen} ${M.foods.map(x=>tfl(x,M.lang)).join(", ")}.</p><table><tr><th>${X.jour}</th><th>${X.matin}</th><th>${X.midi}</th><th>${X.soir}</th></tr>${M.L.map(x=>`<tr><td><b>${x.j}</b></td><td>${x.mat}</td><td>${x.mid}</td><td>${x.soir}</td></tr>`).join("")}</table><ul>${M.tips.map(t=>`<li>${t}</li>`).join("")}</ul>`}
+function rapport(){
+ const o=$("rapport");
+ if(!S){o.innerHTML=`<p class="sm">Faites d’abord l’étape 1 (patient).</p>`;return}
+ const d=new Date().toLocaleDateString("fr-FR"),I=S.imc;
+ const imcLine=!I?"—":I.na?I.na:I.k==="info"?`${I.bmi?`<b>IMC : ${fx(I.bmi)} kg/m²</b> — `:""}interprétation par un professionnel de santé (femme enceinte)`:`<b>IMC : ${fx(I.bmi)} kg/m²</b> — ${I.c}`;
+ o.innerHTML=`<h1>JOMATOPFE App · ISTM Bandundu</h1><p class="sm">Institut supérieur de techniques médicales · Rapport nutritionnel · ${d}</p>
+ <h3>Identification du patient</h3>
+ <table><tr><th>Nom</th><td>${S.nom||"—"}</td><th>Sexe</th><td>${S.sexe}</td></tr>
+ <tr><th>Âge saisi</th><td>${S.age}</td><th>Poids saisi</th><td>${fx(S.w)} kg</td></tr>
+ <tr><th>Taille saisie</th><td>${S.h?fx(S.h,0)+" cm":"Non saisie"}</td><th>Périmètre brachial</th><td>${S.pb?S.pb+" mm":"Non saisi"}</td></tr>
+ <tr><th>Œdèmes</th><td>${S.oed?"Oui":"Non"}</td><th>Pathologie</th><td>${S.pat}</td></tr>${S.preg?`<tr><th>Grossesse</th><td colspan="3">Oui</td></tr>`:""}</table>
+ <h3>Calcul de l’IMC</h3><p>${imcLine}</p>
+ ${M?menuHtml(M):`<p class="sm">Menu non généré (étape 2).</p>`}
+ <p class="sm" style="margin-top:14px">Repères indicatifs, à valider avec un professionnel de santé.</p>`;
+}
+document.querySelectorAll("#langs button").forEach(b=>b.onclick=()=>{$("lang").value=b.dataset.l;document.querySelectorAll("#langs button").forEach(x=>x.classList.toggle("on",x==b));renderFoods();if(M)genMenu(M.n)});$("g3").onclick=()=>genMenu(3);$("g7").onclick=()=>genMenu(7);
+$("gn").onclick=()=>{const n=Math.round(+$("jn").value);if(!(n>=1&&n<=30)){$("menu").innerHTML=`<div class="msg err">❌ Mal saisi : choisissez entre 1 et 30 jours. Corrigez.</div>`;return}genMenu(n)};
+$("all").onclick=()=>document.querySelectorAll("#foods input").forEach(c=>c.checked=true);
+$("none").onclick=()=>document.querySelectorAll("#foods input").forEach(c=>c.checked=false);
+$("p1").addEventListener("input",e=>{if(e.target.id!="nom"){S=null;M=null;$("res").innerHTML="";togglePreg();live()}});togglePreg();
+$("print").onclick=()=>{rapport();window.print()};
+$("downloadCurrent").onclick=()=>{if(!S){alert("Validez d’abord les données du patient.");return}const rec={id:"courant",createdAt:new Date().toISOString(),patient:{...S},menu:M?JSON.parse(JSON.stringify(M)):null};downloadFile("JOMATOPFE_Rapport_Final.html",reportHtml(rec),"text/html;charset=utf-8")};
+function currentReportRecord(){if(!S){alert("Validez d’abord les données du patient.");return null}return{id:"courant",createdAt:new Date().toISOString(),patient:{...S},menu:M?JSON.parse(JSON.stringify(M)):null}}
+function reportText(record){const p=record.patient||{},m=record.menu,I=p.imc,d=new Date(record.createdAt||Date.now()).toLocaleDateString('fr-FR');let t='*JOMATOPFE · ISTM Bandundu*\nRapport nutritionnel · '+d+'\n\n*Patient* : '+(p.nom||'—')+'\nSexe : '+(p.sexe||'—')+'\nÂge : '+(p.age||'—')+'\nPoids : '+p.w+' kg'+(p.h?'\nTaille : '+p.h+' cm':'')+(p.pb?'\nPérimètre brachial : '+p.pb+' mm':'')+'\nŒdèmes : '+(p.oed?'Oui':'Non')+'\nPathologie : '+(p.pat||'—')+(I&&I.bmi?'\nIMC : '+fx(I.bmi)+' kg/m²'+(I.c?' — '+I.c:''):'')+'\n\n*État estimé* : '+(p.etat||'—');if(m&&m.L){const X=LNG[m.lang]||LNG.fr;t+='\n\n*Menu*';m.L.forEach(x=>{t+='\n• '+x.j+' — '+X.matin+' : '+x.mat+' | '+X.midi+' : '+x.mid+' | '+X.soir+' : '+x.soir})}return t+'\n\n_Repères indicatifs, à valider par un professionnel de santé._'}
+function openUrl(u){const w=window.open(u,'_blank');if(!w)window.location.href=u}
+function shareReport(record,channel){const p=record.patient||{},text=reportText(record),fileName='JOMATOPFE_Rapport_'+(record.id||'Final')+'.html';
+ if(channel==='whatsapp'){openUrl('https://wa.me/?text='+encodeURIComponent(text));return}
+ if(channel==='gmail'){openUrl('mailto:?subject='+encodeURIComponent('Rapport nutritionnel JOMATOPFE - '+(p.nom||'Patient'))+'&body='+encodeURIComponent(text));return}
+ const html=reportHtml(record),file=new File([html],fileName,{type:'text/html'});
+ if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){navigator.share({files:[file],title:'Rapport JOMATOPFE',text:'Rapport nutritionnel · ISTM Bandundu'}).catch(err=>{if(err.name!=='AbortError'){navigator.share({title:'Rapport JOMATOPFE',text}).catch(()=>{})}})}
+ else if(navigator.share){navigator.share({title:'Rapport JOMATOPFE',text}).catch(()=>{})}
+ else{downloadFile(fileName,html,'text/html;charset=utf-8');alert('Le partage direct n’est pas disponible sur ce navigateur. Le rapport a été téléchargé.')}}
+$("shareCurrentWhatsApp").onclick=()=>{const r=currentReportRecord();if(r)shareReport(r,'whatsapp')};
+$("shareCurrentGmail").onclick=()=>{const r=currentReportRecord();if(r)shareReport(r,'gmail')};
+$("shareCurrentMore").onclick=()=>{const r=currentReportRecord();if(r)shareReport(r,'native')};
+
+// Gestion locale des agents et comptage des dossiers nutritionnels validés
+const AG_KEY="jomatopfe_agents_v1", OP_KEY="jomatopfe_operations_v1";
+let agents=JSON.parse(localStorage.getItem(AG_KEY)||"[]");
+let operations=JSON.parse(localStorage.getItem(OP_KEY)||"[]");
+let editingAgent=null;
+function persistAgents(){localStorage.setItem(AG_KEY,JSON.stringify(agents))}
+function persistOps(){localStorage.setItem(OP_KEY,JSON.stringify(operations))}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function refreshAgentSelect(){
+ const sel=$("agentActif"),old=sel.value;
+ sel.innerHTML='<option value="">Aucun agent sélectionné</option>'+agents.filter(a=>a.active).map(a=>`<option value="${esc(a.id)}">${esc(a.name)} — ${esc(a.code)}</option>`).join("");
+ if(agents.some(a=>a.id===old&&a.active))sel.value=old;
+}
+function renderAgents(){
+ refreshAgentSelect();
+ $("agTable").innerHTML=agents.length?`<table><tr><th>Nom</th><th>Identifiant</th><th>Fonction</th><th>Sites</th><th>État</th><th>Actions</th></tr>${agents.map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.code)}</td><td>${esc(a.role)}</td><td>${esc(a.sites||"Non précisés")}</td><td>${a.active?"Actif":"Désactivé"}</td><td><button class="sec" onclick="editAgent('${a.id}')">Modifier</button><button class="sec" onclick="toggleAgent('${a.id}')">${a.active?"Désactiver":"Activer"}</button><button class="sec" onclick="deleteAgent('${a.id}')">Supprimer</button></td></tr>`).join("")}</table>`:"<p class='sm'>Aucun agent enregistré.</p>";
+ const today=new Date().toLocaleDateString("en-CA"),todayOps=operations.filter(o=>o.day===today),counts={};
+ $("agToday").textContent=todayOps.length;$("agTotal").textContent=operations.length;
+ todayOps.forEach(o=>{const k=o.agentName||"Sans agent attribué";counts[k]=(counts[k]||0)+1});
+ $("agStats").innerHTML=Object.keys(counts).length?`<table><tr><th>Agent</th><th>Opérations aujourd’hui</th></tr>${Object.entries(counts).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}</table>`:"<p class='sm'>Aucune opération enregistrée aujourd’hui.</p>";
+}
+$("agSave").onclick=()=>{
+ const name=$("agNom").value.trim(),code=$("agCode").value.trim(),pin=$("agPin").value.trim();
+ if(!name||!code||(!editingAgent&&!pin)){$("agMsg").innerHTML='<div class="msg err">Saisissez le nom, l’identifiant et le code personnel.</div>';return}
+ if(agents.some(a=>a.code.toLowerCase()===code.toLowerCase()&&a.id!==editingAgent)){$("agMsg").innerHTML='<div class="msg err">Cet identifiant existe déjà.</div>';return}
+ if(editingAgent){const a=agents.find(x=>x.id===editingAgent);Object.assign(a,{name,code,role:$("agFonction").value,sites:$("agSites").value.trim()});if(pin)a.pin=pin;}
+ else agents.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,code,pin,role:$("agFonction").value,sites:$("agSites").value.trim(),active:true});
+ persistAgents();editingAgent=null;$("agSave").textContent="Ajouter l’agent";["agNom","agCode","agPin","agSites"].forEach(id=>$(id).value="");$("agMsg").innerHTML='<div class="msg good">Agent enregistré.</div>';renderAgents();
+};
+window.editAgent=id=>{const a=agents.find(x=>x.id===id);if(!a)return;editingAgent=id;$("agNom").value=a.name;$("agCode").value=a.code;$("agPin").value="";$("agFonction").value=a.role;$("agSites").value=a.sites||"";$("agSave").textContent="Enregistrer les modifications";$("agMsg").innerHTML='<div class="msg info">Laissez le code personnel vide pour le conserver.</div>';};
+window.toggleAgent=id=>{const a=agents.find(x=>x.id===id);if(a){a.active=!a.active;persistAgents();renderAgents();}};
+window.deleteAgent=id=>{if(!confirm("Supprimer ce compte ? Les opérations historiques seront conservées."))return;agents=agents.filter(a=>a.id!==id);persistAgents();renderAgents();};
+const originalGo1=go1;
+go1=function(){
+ originalGo1();
+ if(S){
+  const a=agents.find(x=>x.id===$("agentActif").value);
+  operations.push({day:new Date().toLocaleDateString("en-CA"),at:new Date().toISOString(),patient:S.nom||"Patient sans nom",agentId:a?.id||"",agentName:a?.name||"Sans agent attribué"});
+  persistOps();
+  savePatientRecord();
+ }
+};
+
+// Base locale IndexedDB : les données restent sur l'appareil utilisé.
+const DB_NAME="JOMATOPFE_ISTM_DB", DB_STORE="patients";
+let patientDB=null, patientCache=[];
+function openPatientDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponible sur ce navigateur.'));return}const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>{patientDB=req.result;resolve(patientDB)};req.onerror=()=>reject(req.error)})}
+function dbRequest(mode,fn){return new Promise((resolve,reject)=>{const tx=patientDB.transaction(DB_STORE,mode),store=tx.objectStore(DB_STORE);let req;try{req=fn(store)}catch(e){reject(e);return}req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function saveMenuToLatestRecord(menu){try{if(!patientDB)await openPatientDB();const all=await dbRequest('readonly',st=>st.getAll());if(!all.length)return;const last=all[all.length-1];last.menu=JSON.parse(JSON.stringify(menu));await dbRequest('readwrite',st=>st.put(last));await renderPatients()}catch(e){console.warn('Menu non ajouté au dossier local :',e)}}
+async function savePatientRecord(){try{if(!patientDB)await openPatientDB();const agent=agents.find(a=>a.id===$("agentActif").value);const record={createdAt:new Date().toISOString(),patient:{...S},menu:M?JSON.parse(JSON.stringify(M)):null,agent:agent?{name:agent.name,code:agent.code}:null};await dbRequest('readwrite',st=>st.add(record));await renderPatients()}catch(e){console.error(e);$("dbStatus").textContent='Le dossier est validé, mais son enregistrement en base locale a échoué : '+e.message}}
+function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function renderPatients(){const list=$("dbList");if(!list)return;try{if(!patientDB)await openPatientDB();patientCache=await dbRequest('readonly',st=>st.getAll());const q=($("dbSearch")?.value||'').toLowerCase();const rows=patientCache.filter(r=>(r.patient?.nom||'Patient sans nom').toLowerCase().includes(q)||new Date(r.createdAt).toLocaleDateString('fr-FR').includes(q));$("dbStatus").textContent=patientCache.length+' dossier(s) enregistré(s) sur cet appareil.';list.innerHTML=rows.length?`<table><tr><th>Patient</th><th>Date</th><th>Poids</th><th>Agent</th><th>Actions</th></tr>${rows.map(r=>`<tr><td>${safeText(r.patient?.nom||'Sans nom')}</td><td>${new Date(r.createdAt).toLocaleString('fr-FR')}</td><td>${safeText(r.patient?.w??'—')} kg</td><td>${safeText(r.agent?.name||'—')}</td><td><button class="sec" onclick="downloadStoredReport(${r.id})">Télécharger</button><button class="sec" onclick="shareStoredReport(${r.id},'whatsapp')">WhatsApp</button><button class="sec" onclick="shareStoredReport(${r.id},'gmail')">Gmail</button><button class="sec" onclick="shareStoredReport(${r.id},'native')">Partager fichier</button><button class="sec" onclick="deleteStoredPatient(${r.id})">Supprimer</button></td></tr>`).join('')}</table>`:'<p class="sm">Aucun dossier correspondant.</p>'}catch(e){$("dbStatus").textContent='Impossible d’ouvrir la base locale : '+e.message}}
+function downloadFile(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},30000)}
+function reportHtml(record){const p=record.patient;const lines=[['Nom',p.nom||'—'],['Âge',p.age||'—'],['Poids',p.w+' kg'],['Taille',p.h?p.h+' cm':'Non saisie'],['Sexe',p.sexe||'—'],['Périmètre brachial',p.pb?p.pb+' mm':'Non saisi'],['Pathologie',p.pat||'—'],['Œdèmes',p.oed?'Oui':'Non']];return `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Rapport JOMATOPFE</title><style>body{font:16px Arial;max-width:850px;margin:30px auto;padding:0 16px;color:#20352c}h1,h2{color:#0f6b57}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd8d1;padding:8px;text-align:left}button{padding:10px;background:#0f6b57;color:white;border:0;border-radius:6px}@media print{@page{size:A5;margin:8mm}body{font:9px/1.25 Arial;margin:0;padding:0;max-width:none}h1{font-size:13px;margin:0 0 2px}h2{font-size:10px;margin:6px 0 2px}h3{font-size:9px;margin:4px 0 2px}p,ul{margin:2px 0}td,th{padding:2px 3px;font-size:8px}button{display:none}}</style><h1>JOMATOPFE App · ISTM Bandundu</h1><p>Rapport nutritionnel — ${new Date(record.createdAt).toLocaleString('fr-FR')}</p><h2>Identification et mesures</h2><table>${lines.map(x=>`<tr><th>${safeText(x[0])}</th><td>${safeText(x[1])}</td></tr>`).join('')}</table><h2>État nutritionnel estimé</h2><p><b>${safeText(p.etat||'À interpréter')}</b></p><p style="font-size:.85em">Repères indicatifs, à valider par un professionnel de santé.</p>${record.menu?`<h2>Plan alimentaire</h2>${menuHtml(record.menu)}`:''}<p><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></p></html>`}
+window.downloadStoredReport=async id=>{try{const r=patientCache.find(x=>x.id===id)||await dbRequest('readonly',st=>st.get(id));if(r)downloadFile('JOMATOPFE_Rapport_'+id+'.html',reportHtml(r),'text/html;charset=utf-8')}catch(e){alert('Erreur : '+e.message)}};
+window.shareStoredReport=async(id,channel)=>{try{const r=patientCache.find(x=>x.id===id)||await dbRequest('readonly',st=>st.get(id));if(r)shareReport(r,channel)}catch(e){alert('Erreur : '+e.message)}};
+window.deleteStoredPatient=async id=>{if(!confirm('Supprimer définitivement ce dossier de cet appareil ?'))return;await dbRequest('readwrite',st=>st.delete(id));renderPatients()};
+$("dbRefresh").onclick=renderPatients;$("dbSearch").oninput=renderPatients;
+$("dbExport").onclick=async()=>{try{if(!patientDB)await openPatientDB();const all=await dbRequest('readonly',st=>st.getAll());downloadFile('JOMATOPFE_Base_Patients.json',JSON.stringify(all,null,2),'application/json')}catch(e){alert(e.message)}};
+$("print").onclick=()=>{rapport();window.print()};
+function sha256js(str){const m=new TextEncoder().encode(str),K=[],H=[];let c=0;for(let n=2;c<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d==0){p=0;break}if(p){K[c]=(Math.cbrt(n)%1*4294967296)|0;if(c<8)H[c]=(Math.sqrt(n)%1*4294967296)|0;c++}}
+const l=m.length,tot=((l+9+63)>>6)<<6,b=new Uint8Array(tot);b.set(m);b[l]=128;const dv=new DataView(b.buffer);dv.setUint32(tot-4,l*8>>>0);dv.setUint32(tot-8,Math.floor(l*8/4294967296));
+const rr=(x,n)=>(x>>>n)|(x<<(32-n));for(let o=0;o<tot;o+=64){const w=new Array(64);for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const a=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),d=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+a+w[i-7]+d)|0}
+let [a,bb,cc,d,e,f,g,h]=H;for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&bb)^(a&cc)^(bb&cc),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0}
+H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+async function sha256(str){try{if(window.crypto&&crypto.subtle){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,'0')).join('')}}catch(e){}return sha256js(str)}
+$("loginForm").addEventListener('submit',async e=>{e.preventDefault();try{const u=$("loginUser").value.trim(),p=$("loginPass").value,pt=p.trim(),ADM='ce332d4620ed916f17468c3935aa79b69d8f856749065e1e9c114de7bf6fd4a3';let user=null;
+ if(u.toLowerCase()==='istm'&&((await sha256(p))===ADM||(await sha256(pt))===ADM))user={name:'Administrateur ISTM',role:'admin'};
+ else{const a=agents.find(x=>x.active&&String(x.code).trim().toLowerCase()===u.toLowerCase()&&(x.pin===p||x.pin===pt));if(a)user={name:a.name,role:'agent',id:a.id}}
+ if(user){currentUser=user;sessionStorage.setItem('jomatopfe_user',JSON.stringify(user));$("loginGate").style.display='none';$("loginError").textContent='';document.querySelectorAll('nav button[data-t="4"]').forEach(b=>b.style.display=user.role==='admin'?'':'none');$("logoutBtn").textContent='Connecté : '+user.name+' · Se déconnecter'}
+ else{$("loginError").textContent='Compte inconnu, code incorrect ou accès désactivé. Contactez l’administrateur ISTM.';$("loginPass").value=''}}catch(err){$("loginError").textContent='Erreur de connexion : '+err.message}});
+function restoreSession(){try{const u=JSON.parse(sessionStorage.getItem('jomatopfe_user')||'null');if(u&&(u.role==='admin'||(u.role==='agent'&&agents.some(a=>a.id===u.id&&a.active)))){currentUser=u;$('loginGate').style.display='none';document.querySelectorAll('nav button[data-t="4"]').forEach(b=>b.style.display=u.role==='admin'?'':'none');$('logoutBtn').textContent='Connecté : '+u.name+' · Se déconnecter';}}catch(e){sessionStorage.removeItem('jomatopfe_user')}}
+$("logoutBtn").onclick=()=>{sessionStorage.removeItem('jomatopfe_user');currentUser=null;location.reload()};
+restoreSession();
+openPatientDB().then(renderPatients).catch(e=>{$("dbStatus").textContent='Base locale indisponible : '+e.message});
+
+</script></body></html>
